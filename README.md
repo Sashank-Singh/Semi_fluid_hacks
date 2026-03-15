@@ -1,86 +1,155 @@
 # Compute Alpha
 
-Trading intelligence for GPU compute. Compute Alpha treats GPU hours like a commodity desk: it watches AI demand shocks, power/infra telemetry, and procurement signals to predict short-term price pressure, recommends trades, and enforces risk controls.
+Compute Alpha is a hackathon-grade scheduler and trading demo for GPU compute. It treats a training run like a tradable intent: estimate the full training cost, watch listed compute prices by `sku + region`, buy when the market crosses a target, fall back to a max cap near the deadline, and optionally unwind unused reserved inventory.
 
-## Core features
-1. **Signal ingestion + attribution** – Demand vs. supply signals tagged by origin (news, power, procurement, market) with weights and narrative copy.
-2. **Alpha Engine** – Simple scoring model (weighted demand − supply) with confidence, pulse animation when actions flip.
-3. **Scenario Simulator** – Event cards (foundation model launch, datacenter outage, new cluster) replay annotated price trajectories for a cinematic demo.
-4. **Backtest strip** – Synthetic 24h strategy vs. benchmark PnL plus hit rate sparkline.
-5. **Order execution hook** – Mock POST endpoint stages BUY/SELL with adjustable hour size; logs orders for future automation with Fluidstack.
-6. **Risk controls panel** – Exposes max drawdown, stop-loss, exposure caps, power guardrails to show real-desk thinking.
-7. **Infrastructure lens** – Regional power/cooling metrics tying compute to grid realities (“South Bay power draw +12%”).
-8. **Portfolio clarity** – Each asset shows hours, implied $/hr, and notional exposure.
-9. **Error handling & responsive UI** – Inline alert instructs how to start the backend; layout is mobile-friendly minimalist black.
+The current version is built as an add-on on top of the original `Semi_fluid_hacks` app and keeps the UI black, minimal, and demo-friendly.
 
-## Architecture
+## What is in this branch
 
-```
-FastAPI (backend/main.py)
- ├── /portfolio, /signals, /alpha, /price-feed
- ├── /scenarios, /backtest, /orders, /risk-controls, /infrastructure
- └── Procedural generators simulate demand shocks, track mock order log
+- FastAPI backend with a local SQLite-backed scheduler
+- Deterministic demo mode with seeded jobs, rules, reservations, and execution history
+- Next.js dashboard that shows:
+  - seeded job intents
+  - current estimated cost per job
+  - rule targets and fallback caps
+  - reservation inventory
+  - execution runs
+  - demo reset
+- Adapter boundaries for later replacement with real SemiAnalysis price, trading, and training APIs
 
-Next.js 14 (frontend/app)
- └── Client dashboard fetches JSON APIs, renders charts (Recharts) & controls
+## Demo data
 
-Data Flow: Signals → Alpha score → Scenario/backtest modules → Order hook & risk
-```
+By default the backend runs in `DATA_MODE=demo`, which seeds repeatable mock data automatically.
 
-## Getting started
+The seeded demo includes:
 
-### 1. Backend (FastAPI)
+- 4 compute markets
+- 6 job intents
+- active, paused, and triggered rules
+- pre-populated reservations
+- pre-populated execution runs
+- visible storyline examples:
+  - buy and schedule successfully
+  - fallback buy near deadline
+  - schedule failure followed by unwind
+  - untouched armed opportunity
+
+If the UI ever drifts after playing with it, use the **Reset Demo** button or call `POST /scheduler/demo/reset`.
+
+## Localhost setup
+
+### 1. Backend
+
 ```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate  # optional
+cd /Users/nav/Desktop/SemiAnal-Hack/backend
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API lives at `http://localhost:8000`. Visit `/docs` for Swagger.
+Backend URLs:
 
-### 2. Frontend (Next.js)
+- API: `http://localhost:8000`
+- Docs: `http://localhost:8000/docs`
+
+### 2. Frontend
+
 ```bash
-cd frontend
+cd /Users/nav/Desktop/SemiAnal-Hack/frontend
 npm install
-NEXT_PUBLIC_API_BASE=http://localhost:8000 npm run dev
+NEXT_PUBLIC_API_BASE=http://127.0.0.1:8000 npm run dev
 ```
 
-App runs on `http://localhost:3000`. Adjust `NEXT_PUBLIC_API_BASE` if backend URL differs.
+Frontend URL:
 
-## Demo flow (suggested pitch)
-1. **Setup the problem** – “GPU hours are the new commodity; there’s no Bloomberg for compute.”
-2. **Walk the dashboard top row** – Expected return, risk, alpha action (note the pulse).
-3. **Run a scenario** – Click “Foundation Model Launch”. Chart switches to bright white incline; highlight annotation + action change.
-4. **Show backtest** – “Strategy beat passive +2.4% last day, 63% hit rate.”
-5. **Stage a trade** – Drag slider to 150 hrs, click Stage BUY; mention future hook into Fluidstack clusters.
-6. **Point to infrastructure lens** – “South Bay load +12% → we know power risk before it hits tokens.”
-7. **Close with roadmap/ask** – Real feeds (news APIs, telemetry) + DGX hardware would make this production-ready.
+- App: `http://localhost:3000`
 
-## API reference (summary)
+## Scheduler API
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
-| `/portfolio` | GET | Simulated asset mix, expected return, risk score |
-| `/signals` | GET | Weighted demand/supply signals with origin + description |
-| `/alpha` | GET | Alpha score, action, confidence |
-| `/price-feed` | GET | Live-ish price points (default 30) |
-| `/scenarios` | GET | Prebuilt event trajectories with annotations |
-| `/backtest` | GET | 24h strategy vs. benchmark PnL series + summary |
-| `/orders` | POST | `{ action, size_hours }` → mocked receipt, logs order |
-| `/risk-controls` | GET | Max drawdown, stop loss, exposure cap, guardrails |
-| `/infrastructure` | GET | Region-level power + cooling stats |
-| `/health` | GET | Basic status + order count |
+| `/scheduler/jobs` | `GET` | List seeded and user-created job intents |
+| `/scheduler/jobs` | `POST` | Create a new job intent |
+| `/scheduler/jobs/{id}` | `PATCH` | Update a job intent |
+| `/scheduler/rules` | `GET` | List trading rules with current estimates |
+| `/scheduler/rules` | `POST` | Create a rule for a job |
+| `/scheduler/rules/{id}` | `PATCH` | Update a rule |
+| `/scheduler/rules/{id}/reset` | `POST` | Re-arm a triggered or errored rule |
+| `/scheduler/reservations` | `GET` | List reserved compute inventory |
+| `/scheduler/runs` | `GET` | List execution history |
+| `/scheduler/status` | `GET` | Scheduler status and market snapshots |
+| `/scheduler/demo/reset` | `POST` | Reload the deterministic demo state |
 
-## Roadmap ideas
-- Swap procedural signals with real feeds (news API, Fluidstack telemetry, SLURM queue stats).
-- WebSocket/SSE push for lower-latency updates + UI animations.
-- Expand backtest horizons + scenario authoring UI.
-- Integrate real execution target (Fluidstack managed cluster or GPU marketplace).
-- Add LLM-powered classifier to auto-tag news into demand/supply categories.
+The legacy summary endpoints still exist too:
 
-## Credits / acknowledgements
-- Built for the **SemiAnalysis × Fluidstack “Power to Prefill”** hackathon.
-- Uses FastAPI + Next.js + Recharts + Lexend font.
+- `/portfolio`
+- `/signals`
+- `/alpha`
+- `/price-feed`
+- `/health`
 
-Got questions or want to extend it? Ping in the event Discord or open an issue.
+## GitHub workflow for this repo
+
+This repo is connected directly to:
+
+- `origin = https://github.com/Sashank-Singh/Semi_fluid_hacks`
+
+The working branch for this feature is:
+
+- `codex/compute-trading-scheduler-v1`
+
+If you want your work visible on GitHub in that repo, the basic flow is:
+
+### 1. Check your branch
+
+```bash
+cd /Users/nav/Desktop/SemiAnal-Hack
+git branch --show-current
+```
+
+You should see:
+
+```bash
+codex/compute-trading-scheduler-v1
+```
+
+### 2. Commit your changes
+
+```bash
+git status
+git add .
+git commit -m "Add compute trading scheduler demo"
+```
+
+### 3. Push the branch to GitHub
+
+```bash
+git push -u origin codex/compute-trading-scheduler-v1
+```
+
+### 4. Open a pull request into `main`
+
+After pushing, open the GitHub repo page for `Sashank-Singh/Semi_fluid_hacks`. GitHub will usually show a **Compare & pull request** button automatically for the branch you just pushed.
+
+If not, open a PR manually with:
+
+- base branch: `main`
+- compare branch: `codex/compute-trading-scheduler-v1`
+
+## Verification
+
+Backend:
+
+```bash
+cd /Users/nav/Desktop/SemiAnal-Hack/backend
+./.venv/bin/python -m unittest discover -s tests -v
+```
+
+Frontend:
+
+```bash
+cd /Users/nav/Desktop/SemiAnal-Hack/frontend
+npm run lint
+npm run build
+```

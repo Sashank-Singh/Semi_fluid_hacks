@@ -7,7 +7,7 @@ const lexend = Lexend_Deca({ subsets: ["latin"], weight: ["300", "400", "600", "
 
 export const metadata: Metadata = {
   title: "Compute Alpha",
-  description: "Trading intelligence for GPU compute",
+  description: "Trading desk for GPU capacity with a dedicated scheduler workspace",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

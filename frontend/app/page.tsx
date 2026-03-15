@@ -88,7 +88,12 @@ export default function DashboardPage() {
 
   const positionNarrative = useMemo(() => {
     if (!alpha || !portfolio) return "Awaiting signals";
-    const sentiment = alpha.action === "buy" ? "accumulating" : alpha.action === "sell" ? "lightening" : "holding";
+    const sentiment =
+      alpha.action === "buy"
+        ? "accumulating"
+        : alpha.action === "sell"
+          ? "lightening"
+          : "holding";
     const headline = `Desk is ${sentiment} compute futures with ${(alpha.confidence * 100).toFixed(0)}% conviction.`;
     const largest = Object.entries(portfolio.compute_assets).sort((a, b) => b[1] - a[1])[0];
     return `${headline} Largest line item: ${largest?.[0] ?? ""} at ${largest ? largest[1].toFixed(0) : 0} hours.`;
@@ -104,15 +109,20 @@ export default function DashboardPage() {
       <section className="panel">
         <header style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           <span className="section-title">Compute Alpha</span>
-          <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 3rem)", fontWeight: 600 }}>Trading desk for GPU capacity</h1>
+          <h1 style={{ fontSize: "clamp(1.8rem, 4vw, 3rem)", fontWeight: 600 }}>
+            Trading desk for GPU capacity
+          </h1>
           <p className="muted" style={{ maxWidth: "46rem" }}>
-            We monitor AI signal velocity, forecast compute pressure, and position ahead of the market using a lightweight alpha engine.
+            We monitor AI signal velocity, forecast compute pressure, and position ahead
+            of the market using a lightweight alpha engine.
           </p>
         </header>
         <div className="grid grid-3" style={{ marginTop: "2rem" }}>
           <div className="panel soft">
             <p className="muted">Expected Return</p>
-            <p className="kpi-value">{portfolio ? `${(portfolio.expected_return * 100).toFixed(1)}%` : "--"}</p>
+            <p className="kpi-value">
+              {portfolio ? `${(portfolio.expected_return * 100).toFixed(1)}%` : "--"}
+            </p>
           </div>
           <div className="panel soft">
             <p className="muted">Risk Score</p>
@@ -120,7 +130,12 @@ export default function DashboardPage() {
           </div>
           <div className="panel soft">
             <p className="muted">Alpha Action</p>
-            <p className="kpi-value" style={{ color: alpha ? actionPalette[alpha.action] : "var(--text)" }}>{alpha ? alpha.action.toUpperCase() : "--"}</p>
+            <p
+              className="kpi-value"
+              style={{ color: alpha ? actionPalette[alpha.action] : "var(--text)" }}
+            >
+              {alpha ? alpha.action.toUpperCase() : "--"}
+            </p>
           </div>
         </div>
       </section>
@@ -131,9 +146,20 @@ export default function DashboardPage() {
         </section>
       )}
 
-      <section className="grid" style={{ gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}>
+      <section
+        className="grid"
+        style={{ gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "1.5rem" }}
+      >
         <article className="panel">
-          <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.25rem", gap: "1rem" }}>
+          <header
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "0.25rem",
+              gap: "1rem",
+            }}
+          >
             <div>
               <h2 style={{ fontSize: "1.4rem" }}>GPU Price Pressure</h2>
               <p className="muted">Synthetic spot feed, refreshed every 15s</p>
@@ -142,7 +168,9 @@ export default function DashboardPage() {
               <span className="pill" style={{ borderColor: "#2a2a2a", color: "#f5f5f5" }}>
                 Current {latestPrice ? `$${latestPrice.toFixed(2)}/hr` : "--"}
               </span>
-              <span className="muted" style={{ fontSize: "0.85rem" }}>UTC</span>
+              <span className="muted" style={{ fontSize: "0.85rem" }}>
+                UTC
+              </span>
             </div>
           </header>
           <div style={{ height: 260 }}>
@@ -154,26 +182,59 @@ export default function DashboardPage() {
                     <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="timestamp" tickFormatter={formatTimestamp} stroke="#ffffff" tick={{ fill: "#f5f5f5" }} />
-                <YAxis stroke="#ffffff" tick={{ fill: "#f5f5f5" }} allowDecimals={false} />
+                <XAxis
+                  dataKey="timestamp"
+                  tickFormatter={formatTimestamp}
+                  stroke="#ffffff"
+                  tick={{ fill: "#f5f5f5" }}
+                />
+                <YAxis
+                  stroke="#ffffff"
+                  tick={{ fill: "#f5f5f5" }}
+                  allowDecimals={false}
+                />
                 <Tooltip
-                  contentStyle={{ background: "#0f0f0f", border: "1px solid #2a2a2a", borderRadius: "0.75rem", color: "#f1f1f1" }}
+                  contentStyle={{
+                    background: "#0f0f0f",
+                    border: "1px solid #2a2a2a",
+                    borderRadius: "0.75rem",
+                    color: "#f1f1f1",
+                  }}
                   labelFormatter={(value) => `Time: ${formatTimestamp(Number(value))}`}
                 />
-                <Area type="monotone" dataKey="price" stroke="#ffffff" fill="url(#priceGradient)" strokeWidth={3} />
+                <Area
+                  type="monotone"
+                  dataKey="price"
+                  stroke="#ffffff"
+                  fill="url(#priceGradient)"
+                  strokeWidth={3}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </article>
         <article className="panel">
           <h2 style={{ fontSize: "1.4rem", marginBottom: "0.5rem" }}>Alpha Engine</h2>
-          <p className="muted" style={{ marginBottom: "1rem" }}>score = demand signals − supply signals</p>
+          <p className="muted" style={{ marginBottom: "1rem" }}>
+            score = demand signals − supply signals
+          </p>
           <div style={{ textAlign: "center" }}>
-            <p style={{ fontSize: "3rem", fontWeight: 600 }}>{alpha ? alpha.score.toFixed(1) : "--"}</p>
-            <p style={{ color: actionPalette[alpha?.action ?? "hold"], fontWeight: 600 }}>{alpha?.action.toUpperCase() ?? "--"}</p>
+            <p style={{ fontSize: "3rem", fontWeight: 600 }}>
+              {alpha ? alpha.score.toFixed(1) : "--"}
+            </p>
+            <p
+              style={{
+                color: actionPalette[alpha?.action ?? "hold"],
+                fontWeight: 600,
+              }}
+            >
+              {alpha?.action.toUpperCase() ?? "--"}
+            </p>
             <p className="muted">Confidence {(alpha?.confidence ?? 0) * 100}%</p>
           </div>
-          <div style={{ marginTop: "1.5rem", fontSize: "0.95rem", color: "var(--muted)" }}>{positionNarrative}</div>
+          <div style={{ marginTop: "1.5rem", fontSize: "0.95rem", color: "var(--muted)" }}>
+            {positionNarrative}
+          </div>
         </article>
       </section>
 
@@ -188,19 +249,50 @@ export default function DashboardPage() {
                   className="panel soft"
                   style={{ padding: "0.9rem 1rem" }}
                 >
-                  <p style={{ color: "var(--muted)", textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.08em" }}>{asset}</p>
-                  <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>{hours.toFixed(0)} hrs</p>
+                  <p
+                    style={{
+                      color: "var(--muted)",
+                      textTransform: "uppercase",
+                      fontSize: "0.75rem",
+                      letterSpacing: "0.08em",
+                    }}
+                  >
+                    {asset}
+                  </p>
+                  <p style={{ fontSize: "1.5rem", fontWeight: 600 }}>
+                    {hours.toFixed(0)} hrs
+                  </p>
                 </div>
               ))}
           </div>
         </article>
         <article className="panel">
           <h2 style={{ marginBottom: "0.75rem" }}>Trade Tape</h2>
-          <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-            {["Edge fund adds H100 futures", "Model launch triggers long bias", "Liquidity sweep captured"].map((item, idx) => (
-              <li key={item} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.95rem" }}>
+          <ul
+            style={{
+              listStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.6rem",
+            }}
+          >
+            {[
+              "Edge fund adds H100 futures",
+              "Model launch triggers long bias",
+              "Liquidity sweep captured",
+            ].map((item, idx) => (
+              <li
+                key={item}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "0.95rem",
+                }}
+              >
                 <span>{item}</span>
-                <span style={{ color: idx % 2 === 0 ? "var(--accent)" : "var(--accent-2)" }}>{idx % 2 === 0 ? "+180bps" : "+95bps"}</span>
+                <span style={{ color: idx % 2 === 0 ? "var(--accent)" : "var(--accent-2)" }}>
+                  {idx % 2 === 0 ? "+180bps" : "+95bps"}
+                </span>
               </li>
             ))}
           </ul>
@@ -209,16 +301,36 @@ export default function DashboardPage() {
 
       <section className="panel">
         <h2 style={{ marginBottom: "1rem", color: "#fff" }}>Signals Monitor</h2>
-        <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
+        <div
+          className="grid"
+          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}
+        >
           {signals.map((signal) => (
-            <div key={signal.name} className="panel soft" style={{ borderRadius: "1rem", backgroundColor: "#000" }}>
-              <p style={{ fontSize: "0.75rem", color: "#fff", textTransform: "uppercase", letterSpacing: "0.1em" }}>{signal.category} signal</p>
-              <h3 style={{ fontSize: "1.2rem", margin: "0.4rem 0", color: "#fff" }}>{signal.name}</h3>
-              <p style={{ fontSize: "2rem", fontWeight: 600, color: "#fff" }}>{signal.value.toFixed(0)}</p>
-              <p style={{ color: signal.direction === "up" ? "#fff" : signal.direction === "down" ? "#fff" : "#fff" }}>
-                {signal.direction.toUpperCase()}
+            <div
+              key={signal.name}
+              className="panel soft"
+              style={{ borderRadius: "1rem", backgroundColor: "#000" }}
+            >
+              <p
+                style={{
+                  fontSize: "0.75rem",
+                  color: "#fff",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.1em",
+                }}
+              >
+                {signal.category} signal
               </p>
-              <p style={{ marginTop: "0.4rem", color: "#fff", fontSize: "0.85rem" }}>{signal.description}</p>
+              <h3 style={{ fontSize: "1.2rem", margin: "0.4rem 0", color: "#fff" }}>
+                {signal.name}
+              </h3>
+              <p style={{ fontSize: "2rem", fontWeight: 600, color: "#fff" }}>
+                {signal.value.toFixed(0)}
+              </p>
+              <p style={{ color: "#fff" }}>{signal.direction.toUpperCase()}</p>
+              <p style={{ marginTop: "0.4rem", color: "#fff", fontSize: "0.85rem" }}>
+                {signal.description}
+              </p>
             </div>
           ))}
         </div>
