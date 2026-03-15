@@ -65,11 +65,12 @@ App runs on `http://localhost:3000`. Adjust `NEXT_PUBLIC_API_BASE` if backend UR
 | `/signals` | GET | Weighted demand/supply signals with origin + description |
 | `/alpha` | GET | Alpha score, action, confidence |
 | `/price-feed` | GET | Live-ish price points (default 30) |
-| `/scenarios` | GET | Prebuilt event trajectories with annotations |
-| `/backtest` | GET | 24h strategy vs. benchmark PnL series + summary |
-| `/orders` | POST | `{ action, size_hours }` → mocked receipt, logs order |
-| `/risk-controls` | GET | Max drawdown, stop loss, exposure cap, guardrails |
-| `/infrastructure` | GET | Region-level power + cooling stats |
+| `/training-cost-index` | GET | Blended GPU + electricity cost history + current | 
+| `/scenarios` | GET | Prebuilt event trajectories (future) |
+| `/backtest` | GET | 24h strategy vs. benchmark PnL series + summary (future) |
+| `/orders` | POST | `{ action, size_hours }` → mocked receipt, logs order (future) |
+| `/risk-controls` | GET | Max drawdown, stop loss, exposure cap, guardrails (future) |
+| `/infrastructure` | GET | Region-level power + cooling stats (future) |
 | `/health` | GET | Basic status + order count |
 
 ## Roadmap ideas
